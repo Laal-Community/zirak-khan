@@ -160,3 +160,4 @@ node_modules/
 dist/
 dev-dist/
 *.tsbuildinfo
+.env.local

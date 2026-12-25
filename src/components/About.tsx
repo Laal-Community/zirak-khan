@@ -2,7 +2,7 @@ import { CAST, type Who } from "../game/cast";
 import { TOTAL, CHAPTERS } from "../game/data";
 import { VAJEHKADEH, fa } from "../game/engine";
 
-const LAAL = "https://laalcommunity.vercel.app/";
+import { LAAL_URL as LAAL } from "../game/laal";
 const DATA = [
   ["ولایات افغانستان", "dataset-afghanistan-provinces", "فصل‌های بازی"],
   ["شهرها و قریه‌ها", "dataset-afghanistan-cities-villages", "نام هر مرحله"],

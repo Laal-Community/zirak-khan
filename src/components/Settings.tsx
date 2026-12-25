@@ -1,15 +1,18 @@
 import type { SaveState } from "../game/types";
-import { DEFAULT_AUDIO, buzz, sfx, type AudioSettings } from "../game/audio";
+import { DEFAULT_AUDIO, TRACKS, buzz, sfx, type AudioSettings } from "../game/audio";
 import { fa } from "../game/engine";
+import type { Sync } from "./Account";
 
 interface Props {
   save: SaveState;
   update: (f: (s: SaveState) => SaveState) => void;
+  sync: Sync;
+  onAccount: () => void;
   onClose: () => void;
 }
 
 /** Sound effects, background music and vibration, each with its own switch; sound and music have a volume too. */
-export function Settings({ save, update, onClose }: Props) {
+export function Settings({ save, update, sync, onAccount, onClose }: Props) {
   const a = save.audio;
   const set = (patch: Partial<AudioSettings>) => update((s) => ({ ...s, audio: { ...s.audio, ...patch } }));
   const pct = (v: number) => `${fa(Math.round(v * 100))}٪`;
@@ -32,6 +35,14 @@ export function Settings({ save, update, onClose }: Props) {
               onChange={(e) => set({ musicVolume: Number(e.target.value) })} aria-label="بلندی آهنگ" />
             <output>{pct(a.musicVolume)}</output>
           </label>
+          <div className="tracks" role="radiogroup" aria-label="آهنگ">
+            {TRACKS.map((t) => (
+              <button key={t.id} role="radio" aria-checked={a.track === t.id} disabled={!a.music}
+                className={a.track === t.id ? "track on" : "track"} onClick={() => set({ track: t.id })}>
+                {t.name}
+              </button>
+            ))}
+          </div>
         </section>
 
         <section className="setting">
@@ -55,6 +66,13 @@ export function Settings({ save, update, onClose }: Props) {
               onChange={(e) => { set({ vibrate: e.target.checked }); if (e.target.checked) window.setTimeout(() => buzz("medium"), 50); }} />
           </label>
         </section>
+
+        {sync.state !== "off" && (
+          <button className="setting account-link" onClick={onAccount}>
+            <span>👤 {sync.player ? `حساب: ${sync.player.name}` : "ورود با گوگل و ذخیرهٔ پیشرفت"}</span>
+            <span aria-hidden="true">‹</span>
+          </button>
+        )}
 
         <div className="row">
           <button className="ghost" onClick={() => set({ ...DEFAULT_AUDIO })}>پیش‌فرض</button>

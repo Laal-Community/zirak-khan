@@ -1,7 +1,7 @@
 {
   "name": "zirak-khan",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "description": "Zirak Khan: a Dari word game by Laal Community. Travel the 34 provinces of Afghanistan with Zirak Khan, Pari and Omid through thousands of crosswords.",
   "scripts": {
@@ -17,10 +17,13 @@
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/ios": "^9.2.1",
     "@fontsource-variable/vazirmatn": "^5.3.1",
+    "@supabase/supabase-js": "^2.121.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

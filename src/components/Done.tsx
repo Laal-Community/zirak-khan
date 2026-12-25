@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Level, SaveState } from "../game/types";
-import { LEVEL_COINS, fa, vajehkadeh } from "../game/engine";
+import { LEVEL_COINS, fa } from "../game/engine";
 import { TOTAL, chapterFor } from "../game/data";
 import { CAST, pick, type Who } from "../game/cast";
 import { cheer, giftFor } from "../game/cheers";
 import { Confetti } from "./Confetti";
+import { WordSheet } from "./WordSheet";
 import { Speech } from "./Speech";
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
 
 /** After a level: a cheer, Zirak Khan's saying when there is one, and every answer with what it means. */
 export function Done({ level, save, update, onNext, onHome, onJourney }: Props) {
+  const [open, setOpen] = useState<string | null>(null);
   const dari = level.dari ?? {};
   const iran = level.iran ?? {};
   const mean = level.mean ?? {};
@@ -64,25 +66,15 @@ export function Done({ level, save, update, onNext, onHome, onJourney }: Props) 
           <p className="saying-meaning">{level.saying.meaning}</p>
         </Speech>
       )}
-      <ul className="cards">
-        {words.map((w) => {
-          const d = dari[w];
-          const m = mean[w];
-          return (
-            <li key={w} className={d ? "card gold" : "card"}>
-              <div className="word">
-                {w}
-                {d && <span className="badge">دری</span>}
-              </div>
-              {d && <div className="meaning">در فارسی ایران: {d.iran}</div>}
-              {m?.fa && <div className="meaning">{m.fa}</div>}
-              {!m?.fa && (m?.en || d?.en) && <div className="meaning en" dir="ltr">{m?.en || d?.en}</div>}
-              {iran[w] && <div className="meaning">به دری بیشتر: {iran[w]}</div>}
-              <a href={vajehkadeh(w)} target="_blank" rel="noopener noreferrer">در واژَکده</a>
-            </li>
-          );
-        })}
-      </ul>
+      <h2 className="mini-head">واژه‌های این مرحله</h2>
+      <div className="word-cards">
+        {words.map((w) => (
+          <button key={w} className={dari[w] ? "word-card gold" : mean[w] ? "word-card has" : "word-card"} onClick={() => setOpen(w)}>
+            {w}
+          </button>
+        ))}
+      </div>
+      {open && <WordSheet word={open} mean={mean[open]} dari={dari[open]} dariFor={iran[open]} onClose={() => setOpen(null)} />}
       <div className="actions">
         {!last && <button className="primary big" onClick={onNext}>مرحلهٔ بعد</button>}
         {last && <p className="sub">همهٔ {fa(TOTAL)} مرحله را تمام کردی؛ زیرک‌خان به تو افتخار می‌کند!</p>}

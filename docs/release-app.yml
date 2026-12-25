@@ -38,6 +38,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build:app
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - name: Build the APK
         env:
           KEYSTORE_B64: ${{ secrets.ZK_KEYSTORE_BASE64 }}

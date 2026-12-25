@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Level } from "./game/types";
 import { TOTAL, cachedLevel, chapterFor, loadLevel } from "./game/data";
 import { useSave } from "./game/store";
@@ -13,6 +13,9 @@ import { Welcome } from "./components/Welcome";
 import { Settings } from "./components/Settings";
 import { setAudioSettings, sfx, unlockAudio } from "./game/audio";
 import { InstallPrompt } from "./components/InstallPrompt";
+import { Splash } from "./components/Splash";
+import { useCloud } from "./game/useCloud";
+import { AccountSheet } from "./components/Account";
 
 export type View =
   | { name: "home" }
@@ -44,6 +47,10 @@ export function App() {
   const [save, update] = useSave();
   const [view, setView] = useState<View>({ name: "home" });
   const [settings, setSettings] = useState(false);
+  const [account, setAccount] = useState(false);
+  const sync = useCloud(save, update);
+  const [splash, setSplash] = useState(true);
+  const endSplash = useCallback(() => setSplash(false), []);
   useEffect(() => setAudioSettings(save.audio), [save.audio]);
   useEffect(() => {
     // Browsers allow sound only after the first tap.
@@ -67,7 +74,11 @@ export function App() {
   };
   const home = () => go({ name: "home" });
 
-  const overlay = settings ? <Settings save={save} update={update} onClose={() => setSettings(false)} /> : null;
+  const overlay = settings ? (
+    <Settings save={save} update={update} sync={sync} onAccount={() => { setSettings(false); setAccount(true); }} onClose={() => setSettings(false)} />
+  ) : account ? (
+    <AccountSheet sync={sync} onClose={() => setAccount(false)} />
+  ) : null;
   // A new key per screen replays the entrance animation each time the player moves.
   const screenKey = view.name + ("id" in view ? `-${view.id}` : "") + ("chapter" in view && view.chapter ? `-${view.chapter}` : "");
   const wrap = (el: React.ReactNode) => (
@@ -78,11 +89,13 @@ export function App() {
     </>
   );
 
+  if (splash) return <Splash onDone={endSplash} />;
+
   const play = (id: number) => go({ name: "play", id: Math.min(Math.max(1, id), TOTAL) });
 
   if (view.name === "play" || view.name === "done") {
     const ch = chapterFor(view.id);
-    if (!ch) return wrap(<Home save={save} go={go} onSettings={openSettings} />);
+    if (!ch) return wrap(<Home save={save} go={go} onSettings={openSettings} sync={sync} onAccount={() => setAccount(true)} />);
     if (view.name === "done")
       return wrap(
         <WithLevel id={view.id}>
@@ -107,5 +120,5 @@ export function App() {
   if (view.name === "words") return wrap(<Words save={save} onBack={home} />);
   if (view.name === "sayings") return wrap(<Sayings save={save} onBack={home} />);
   if (view.name === "about") return wrap(<About onBack={home} />);
-  return wrap(<Home save={save} go={go} onSettings={openSettings} />);
+  return wrap(<Home save={save} go={go} onSettings={openSettings} sync={sync} onAccount={() => setAccount(true)} />);
 }

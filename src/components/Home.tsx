@@ -3,15 +3,20 @@ import type { View } from "../App";
 import { CHAPTERS, TOTAL, chapterFor, indexInChapter } from "../game/data";
 import { BACKDROP, CAST } from "../game/cast";
 import { fa } from "../game/engine";
+import { LAAL_LOGO, LAAL_URL } from "../game/laal";
+import { AccountChip, type Sync } from "./Account";
 
-export function Home({ save, go, onSettings }: { save: SaveState; go: (v: View) => void; onSettings: () => void }) {
+export function Home({ save, go, onSettings, sync, onAccount }: { save: SaveState; go: (v: View) => void; onSettings: () => void; sync: Sync; onAccount: () => void }) {
   const next = Math.min(save.unlocked, TOTAL);
   const ch = chapterFor(next);
   const chapterNo = ch ? CHAPTERS.indexOf(ch) + 1 : 1;
   return (
     <div className="screen home" style={{ ["--backdrop" as string]: `url(${BACKDROP})` }}>
       <div className="home-top">
-        <div className="coins">{fa(save.coins)} <span className="coin" aria-label="سکه" /></div>
+        <div className="row">
+          <div className="coins">{fa(save.coins)} <span className="coin" aria-label="سکه" /></div>
+          <AccountChip sync={sync} onOpen={onAccount} />
+        </div>
         <div className="row">
           <button className="chip-btn" onClick={onSettings} aria-label="تنظیمات صدا و لرزش">⚙️ تنظیمات</button>
           <button className="chip-btn" onClick={() => go({ name: "about" })}>دربارهٔ بازی</button>
@@ -44,7 +49,9 @@ export function Home({ save, go, onSettings }: { save: SaveState; go: (v: View) 
           <button className="tile-btn" onClick={() => go({ name: "sayings" })}>📜<span>گفته‌های زیرک‌خان</span></button>
         </div>
       </div>
-      <footer className="laal-credit">ساخت <strong>لعل کامیونیتی</strong> · نسخهٔ {fa(__APP_VERSION__)}</footer>
+      <a className="laal-credit" href={LAAL_URL} target="_blank" rel="noopener noreferrer">
+        <img src={LAAL_LOGO} alt="" width={12} height={25} /> ساخت <strong>لعل کامیونیتی</strong> · نسخهٔ {fa(__APP_VERSION__)}
+      </a>
     </div>
   );
 }
