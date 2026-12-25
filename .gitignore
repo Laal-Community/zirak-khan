@@ -151,3 +151,12 @@ temp/
 
 generated/
 artifacts/
+
+# ==============================
+# Node / Vite
+# ==============================
+
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
