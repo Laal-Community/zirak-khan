@@ -5,8 +5,9 @@ import { readFileSync } from "node:fs";
 
 const version = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version as string;
 
-// GitHub Pages serves the game from /zirak-khan/; BASE_PATH overrides it ("./" for the Android and iOS apps).
-const base = process.env.BASE_PATH ?? "/zirak-khan/";
+// GitHub Pages serves the game from /zirak-khan/; Vercel serves it from the domain root.
+// BASE_PATH overrides both ("./" for the Android and iOS apps).
+const base = process.env.BASE_PATH ?? (process.env.VERCEL ? "/" : "/zirak-khan/");
 
 export default defineConfig({
   base,
