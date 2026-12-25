@@ -30,9 +30,9 @@ export function Passport({ save, onBack }: { save: SaveState; onBack: () => void
               onClick={() => setOpen(c.id)}
               aria-label={has ? `مهر ${c.name}` : `${c.name}، هنوز تمام نشده`}
             >
-              <span className="stamp-ring">
-                <span className="stamp-name">{c.name}</span>
+              <span className="stamp-ring" style={{ ["--img" as string]: `url(${placeOf(c.id).img})` }}>
                 <span className="stamp-no">{fa(i + 1)}</span>
+                <span className="stamp-name">{c.name}</span>
               </span>
             </button>
           );
@@ -44,7 +44,7 @@ export function Passport({ save, onBack }: { save: SaveState; onBack: () => void
             <img className="place-img" src={placeOf(ch.id).img} alt={placeOf(ch.id).name} />
             <div className="sheet-head">
               <h2>{ch.name}</h2>
-              <span className="stamp mini on" aria-hidden="true"><span className="stamp-ring"><span className="stamp-name">{ch.name}</span></span></span>
+              <span className="stamp mini on" aria-hidden="true"><span className="stamp-ring" style={{ ["--img" as string]: `url(${placeOf(ch.id).img})` }} /></span>
             </div>
             <p className="sheet-line"><b>📍 {placeOf(ch.id).name}</b></p>
             {FACTS[ch.id] && <p className="sheet-line">💡 {FACTS[ch.id]}</p>}

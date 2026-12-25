@@ -65,7 +65,7 @@ export function Done({ level, save, update, onNext, onHome, onJourney, onShare, 
       )}
       {endOfChapter && ch && (
         <button className="stamp-won" onClick={onPassport}>
-          <span className="stamp on big" aria-hidden="true"><span className="stamp-ring"><span className="stamp-name">{ch.name}</span></span></span>
+          <span className="stamp on big" aria-hidden="true"><span className="stamp-ring" style={{ ["--img" as string]: `url(${placeOf(ch.id).img})` }}><span className="stamp-name">{ch.name}</span></span></span>
           <span className="stamp-won-text">
             <strong>مهر {ch.name} در پاسپورتت خورد!</strong>
             <small>📍 {placeOf(ch.id).name}</small>

@@ -18,7 +18,7 @@ export function Settings({ save, update, sync, onAccount, onClose, onNote }: Pro
   const r = save.reminder;
   const remind = async (on: boolean, hour: number) => {
     const res = await setReminder(on, hour);
-    if (res === "web") return onNote("یادآوری روی اپ اندروید و iOS کار می‌کند.");
+    if (res === "web") return;
     if (res === "denied") return onNote("اجازهٔ اعلان داده نشد؛ از تنظیمات گوشی روشنش کن.");
     update((s) => ({ ...s, reminder: { on, hour } }));
     if (on) onNote(`هر روز ساعت ${fa(hour)} یادت می‌دهم 🔔`);
@@ -77,19 +77,18 @@ export function Settings({ save, update, sync, onAccount, onClose, onNote }: Pro
           </label>
         </section>
 
-        <section className="setting">
+        {canRemind() && <section className="setting">
           <label className="switch-row">
             <span>⏰ یادآوری معمای روزانه</span>
-            <input type="checkbox" role="switch" checked={r.on && canRemind()} onChange={(e) => void remind(e.target.checked, r.hour)} />
+            <input type="checkbox" role="switch" checked={r.on} onChange={(e) => void remind(e.target.checked, r.hour)} />
           </label>
           <label className="slider-row">
             <span>ساعت</span>
-            <select value={r.hour} disabled={!r.on || !canRemind()} onChange={(e) => void remind(true, Number(e.target.value))} aria-label="ساعت یادآوری">
+            <select value={r.hour} disabled={!r.on} onChange={(e) => void remind(true, Number(e.target.value))} aria-label="ساعت یادآوری">
               {Array.from({ length: 17 }, (_, i) => i + 6).map((h) => <option key={h} value={h}>{fa(h)}:۰۰</option>)}
             </select>
           </label>
-          {!canRemind() && <p className="sub small">یادآوری روی خود گوشی و بدون سرور است؛ در اپ اندروید و iOS.</p>}
-        </section>
+        </section>}
 
         {sync.state !== "off" && (
           <button className="setting account-link" onClick={onAccount}>
