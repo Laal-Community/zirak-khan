@@ -15,3 +15,14 @@ describe("save", () => {
     expect(s.done).toEqual([]);
   });
 });
+
+describe("audio settings", () => {
+  it("fills in sound, music and vibration for older saves and keeps the player's choices", () => {
+    const old = load(mem({ "zirak-khan:v2": JSON.stringify({ unlocked: 3, coins: 10 }) }));
+    expect(old.audio).toEqual({ sfx: true, sfxVolume: 0.7, music: true, musicVolume: 0.4, vibrate: true });
+    const mine = load(mem({ "zirak-khan:v2": JSON.stringify({ unlocked: 3, audio: { music: false, vibrate: false } }) }));
+    expect(mine.audio.music).toBe(false);
+    expect(mine.audio.vibrate).toBe(false);
+    expect(mine.audio.sfx).toBe(true);
+  });
+});

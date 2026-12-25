@@ -9,6 +9,7 @@ import { emptyProgress } from "../game/store";
 import { Board } from "./Board";
 import { Wheel } from "./Wheel";
 import { Speech } from "./Speech";
+import { buzz, sfx } from "../game/audio";
 
 interface Props {
   level: Level;
@@ -17,11 +18,12 @@ interface Props {
   update: (f: (s: SaveState) => SaveState) => void;
   onBack: () => void;
   onDone: () => void;
+  onSettings: () => void;
 }
 
 type Toast = { text: string; kind: "good" | "gold" | "info" | "bad"; who?: Who };
 
-export function Play({ level, chapter, save, update, onBack, onDone }: Props) {
+export function Play({ level, chapter, save, update, onBack, onDone, onSettings }: Props) {
   const prog: LevelProgress = save.progress[level.id] ?? emptyProgress();
   const [letters, setLetters] = useState(level.letters);
   const dari = level.dari ?? {};
@@ -61,7 +63,10 @@ export function Play({ level, chapter, save, update, onBack, onDone }: Props) {
     });
 
   const finishAfter = (p: LevelProgress) => {
-    if (isComplete(level, p)) window.setTimeout(onDone, 900);
+    if (isComplete(level, p)) {
+      window.setTimeout(() => sfx("win"), 350);
+      window.setTimeout(onDone, 900);
+    }
   };
 
   const onWord = (w: string) => {
@@ -78,17 +83,22 @@ export function Play({ level, chapter, save, update, onBack, onDone }: Props) {
       setProg(() => p, 0, [w, ...extra]);
       if (dari[w]) say({ text: `«${w}» یک واژهٔ طلایی دری است! در ایران «${dari[w].iran}» می‌گویند.`, kind: "gold", who: "pari" });
       else if (dariFor) say({ text: `درست است! ولی ما به دری بیشتر «${dariFor}» می‌گوییم.`, kind: "info", who: "zirak" });
-      navigator.vibrate?.(20);
+      sfx(dari[w] ? "golden" : "word");
+      buzz("medium");
       finishAfter(p);
     } else if (v === "bonus") {
       setProg((p) => ({ ...p, bonus: [...p.bonus, w] }), BONUS_COINS);
+      sfx("bonus");
       say(dariFor
         ? { text: `واژهٔ اضافه! به دری می‌گوییم «${dariFor}».`, kind: "info", who: "zirak" }
         : { text: `واژهٔ اضافه: ${w}  +${fa(BONUS_COINS)} سکه`, kind: "good", who: prog.bonus.length % 3 === 0 ? "omid" : undefined });
     } else if (v === "again" || v === "bonus-again") {
       say({ text: "این واژه را پیدا کرده‌ای", kind: "info" });
+      sfx("tap");
     } else {
       setShake(true);
+      sfx("wrong");
+      buzz("heavy");
       window.setTimeout(() => setShake(false), 400);
     }
   };
@@ -97,6 +107,7 @@ export function Play({ level, chapter, save, update, onBack, onDone }: Props) {
     if (save.coins < HINT_COST) return say({ text: `برای راهنما ${fa(HINT_COST)} سکه لازم است`, kind: "bad" });
     const k = hintCell(level, prog);
     if (!k) return;
+    sfx("hint");
     const p0 = { ...prog, revealed: [...prog.revealed, k] };
     const extra = completeByCells(level, p0);
     const p = { ...p0, found: [...p0.found, ...extra] };
@@ -112,7 +123,10 @@ export function Play({ level, chapter, save, update, onBack, onDone }: Props) {
           <strong>{level.place}</strong>
           <small>{chapter.name} · مرحلهٔ {fa(indexInChapter(level.id))}</small>
         </div>
-        <div className="coins">{fa(save.coins)} <span className="coin" aria-label="سکه" /></div>
+        <div className="bar-end">
+          <div className="coins">{fa(save.coins)} <span className="coin" aria-label="سکه" /></div>
+          <button className="icon small" onClick={onSettings} aria-label="تنظیمات صدا و لرزش">⚙️</button>
+        </div>
       </header>
 
       <Board level={level} shown={shown(level, prog)} golden={golden} flash={flash} />

@@ -1,0 +1,66 @@
+import type { SaveState } from "../game/types";
+import { DEFAULT_AUDIO, buzz, sfx, type AudioSettings } from "../game/audio";
+import { fa } from "../game/engine";
+
+interface Props {
+  save: SaveState;
+  update: (f: (s: SaveState) => SaveState) => void;
+  onClose: () => void;
+}
+
+/** Sound effects, background music and vibration, each with its own switch; sound and music have a volume too. */
+export function Settings({ save, update, onClose }: Props) {
+  const a = save.audio;
+  const set = (patch: Partial<AudioSettings>) => update((s) => ({ ...s, audio: { ...s.audio, ...patch } }));
+  const pct = (v: number) => `${fa(Math.round(v * 100))}٪`;
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-head">
+          <h2 id="settings-title">تنظیمات</h2>
+          <button className="icon" onClick={onClose} aria-label="بستن">×</button>
+        </div>
+
+        <section className="setting">
+          <label className="switch-row">
+            <span>🎵 آهنگ پس‌زمینه</span>
+            <input type="checkbox" role="switch" checked={a.music} onChange={(e) => set({ music: e.target.checked })} />
+          </label>
+          <label className="slider-row">
+            <span>بلندی آهنگ</span>
+            <input type="range" min={0} max={1} step={0.05} value={a.musicVolume} disabled={!a.music}
+              onChange={(e) => set({ musicVolume: Number(e.target.value) })} aria-label="بلندی آهنگ" />
+            <output>{pct(a.musicVolume)}</output>
+          </label>
+        </section>
+
+        <section className="setting">
+          <label className="switch-row">
+            <span>🔔 صدای بازی</span>
+            <input type="checkbox" role="switch" checked={a.sfx} onChange={(e) => set({ sfx: e.target.checked })} />
+          </label>
+          <label className="slider-row">
+            <span>بلندی صدا</span>
+            <input type="range" min={0} max={1} step={0.05} value={a.sfxVolume} disabled={!a.sfx}
+              onChange={(e) => set({ sfxVolume: Number(e.target.value) })} onPointerUp={() => sfx("word")}
+              aria-label="بلندی صدای بازی" />
+            <output>{pct(a.sfxVolume)}</output>
+          </label>
+        </section>
+
+        <section className="setting">
+          <label className="switch-row">
+            <span>📳 لرزش</span>
+            <input type="checkbox" role="switch" checked={a.vibrate}
+              onChange={(e) => { set({ vibrate: e.target.checked }); if (e.target.checked) window.setTimeout(() => buzz("medium"), 50); }} />
+          </label>
+        </section>
+
+        <div className="row">
+          <button className="ghost" onClick={() => set({ ...DEFAULT_AUDIO })}>پیش‌فرض</button>
+          <button className="primary" onClick={onClose}>تمام</button>
+        </div>
+      </div>
+    </div>
+  );
+}

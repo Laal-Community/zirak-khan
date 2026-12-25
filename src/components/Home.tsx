@@ -4,7 +4,7 @@ import { CHAPTERS, TOTAL, chapterFor, indexInChapter } from "../game/data";
 import { BACKDROP, CAST } from "../game/cast";
 import { fa } from "../game/engine";
 
-export function Home({ save, go }: { save: SaveState; go: (v: View) => void }) {
+export function Home({ save, go, onSettings }: { save: SaveState; go: (v: View) => void; onSettings: () => void }) {
   const next = Math.min(save.unlocked, TOTAL);
   const ch = chapterFor(next);
   const chapterNo = ch ? CHAPTERS.indexOf(ch) + 1 : 1;
@@ -12,7 +12,10 @@ export function Home({ save, go }: { save: SaveState; go: (v: View) => void }) {
     <div className="screen home" style={{ ["--backdrop" as string]: `url(${BACKDROP})` }}>
       <div className="home-top">
         <div className="coins">{fa(save.coins)} <span className="coin" aria-label="سکه" /></div>
-        <button className="chip-btn" onClick={() => go({ name: "about" })}>دربارهٔ بازی</button>
+        <div className="row">
+          <button className="chip-btn" onClick={onSettings} aria-label="تنظیمات صدا و لرزش">⚙️ تنظیمات</button>
+          <button className="chip-btn" onClick={() => go({ name: "about" })}>دربارهٔ بازی</button>
+        </div>
       </div>
 
       <div className="title-plate">

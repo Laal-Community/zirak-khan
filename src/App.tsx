@@ -10,6 +10,8 @@ import { Words } from "./components/Words";
 import { Sayings } from "./components/Sayings";
 import { About } from "./components/About";
 import { Welcome } from "./components/Welcome";
+import { Settings } from "./components/Settings";
+import { setAudioSettings, unlockAudio } from "./game/audio";
 
 export type View =
   | { name: "home" }
@@ -40,40 +42,52 @@ function WithLevel({ id, children }: { id: number; children: (l: Level) => React
 export function App() {
   const [save, update] = useSave();
   const [view, setView] = useState<View>({ name: "home" });
+  const [settings, setSettings] = useState(false);
+  useEffect(() => setAudioSettings(save.audio), [save.audio]);
+  useEffect(() => {
+    // Browsers allow sound only after the first tap.
+    const first = () => unlockAudio();
+    window.addEventListener("pointerdown", first, { once: true });
+    return () => window.removeEventListener("pointerdown", first);
+  }, []);
+  const openSettings = () => setSettings(true);
   const go = (v: View) => {
     setView(v);
     window.scrollTo(0, 0);
   };
   const home = () => go({ name: "home" });
 
+  const overlay = settings ? <Settings save={save} update={update} onClose={() => setSettings(false)} /> : null;
+  const wrap = (el: React.ReactNode) => <>{el}{overlay}</>;
+
   const play = (id: number) => go({ name: "play", id: Math.min(Math.max(1, id), TOTAL) });
 
   if (view.name === "play" || view.name === "done") {
     const ch = chapterFor(view.id);
-    if (!ch) return <Home save={save} go={go} />;
+    if (!ch) return wrap(<Home save={save} go={go} onSettings={openSettings} />);
     if (view.name === "done")
-      return (
+      return wrap(
         <WithLevel id={view.id}>
           {(l) => <Done level={l} save={save} update={update} onHome={home} onNext={() => play(l.id + 1)} onJourney={() => go({ name: "journey", chapter: ch.id })} />}
         </WithLevel>
       );
     if (!save.welcomed.includes(ch.id))
-      return (
+      return wrap(
         <Welcome
           chapter={ch}
           onGo={() => update((s) => ({ ...s, welcomed: [...s.welcomed, ch.id], sayings: s.sayings.some((x) => x.id === ch.saying.id) ? s.sayings : [...s.sayings, ch.saying] }))}
           onBack={home}
         />
       );
-    return (
+    return wrap(
       <WithLevel id={view.id}>
-        {(l) => <Play key={l.id} level={l} chapter={ch} save={save} update={update} onBack={() => go({ name: "journey", chapter: ch.id })} onDone={() => go({ name: "done", id: l.id })} />}
+        {(l) => <Play key={l.id} level={l} chapter={ch} save={save} update={update} onBack={() => go({ name: "journey", chapter: ch.id })} onDone={() => go({ name: "done", id: l.id })} onSettings={openSettings} />}
       </WithLevel>
     );
   }
-  if (view.name === "journey") return <Journey save={save} open={view.chapter} onPlay={play} onBack={home} />;
-  if (view.name === "words") return <Words save={save} onBack={home} />;
-  if (view.name === "sayings") return <Sayings save={save} onBack={home} />;
-  if (view.name === "about") return <About onBack={home} />;
-  return <Home save={save} go={go} />;
+  if (view.name === "journey") return wrap(<Journey save={save} open={view.chapter} onPlay={play} onBack={home} />);
+  if (view.name === "words") return wrap(<Words save={save} onBack={home} />);
+  if (view.name === "sayings") return wrap(<Sayings save={save} onBack={home} />);
+  if (view.name === "about") return wrap(<About onBack={home} />);
+  return wrap(<Home save={save} go={go} onSettings={openSettings} />);
 }

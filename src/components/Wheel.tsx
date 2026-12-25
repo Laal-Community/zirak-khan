@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { buzz, sfx } from "../game/audio";
 
 const SIZE = 300;
 const R = 102;
@@ -36,7 +37,8 @@ export function Wheel({ letters, onWord, onTrace }: Props) {
     setPath([i]);
     setTip(p);
     onTrace(word([i]));
-    navigator.vibrate?.(8);
+    sfx("letter", 0);
+    buzz();
   };
   const move = (e: React.PointerEvent) => {
     if (!path.length) return;
@@ -50,7 +52,8 @@ export function Wheel({ letters, onWord, onTrace }: Props) {
     if (next !== path) {
       setPath(next);
       onTrace(word(next));
-      navigator.vibrate?.(8);
+      if (next.length > path.length) sfx("letter", next.length - 1);
+      buzz();
     }
   };
   const up = () => {

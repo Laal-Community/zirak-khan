@@ -1,3 +1,5 @@
+import type { AudioSettings } from "./audio";
+
 export type Dir = "h" | "v";
 
 /** One answer on the crossword. Horizontal words run right to left on screen (col 0 is the rightmost cell). */
@@ -78,5 +80,6 @@ export interface SaveState {
   sayings: Saying[];
   /** Chapters whose welcome the player has seen. */
   welcomed: string[];
-  sound: boolean;
+  /** Sound effects, music and vibration. */
+  audio: AudioSettings;
 }
