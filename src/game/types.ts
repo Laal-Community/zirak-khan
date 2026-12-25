@@ -16,25 +16,48 @@ export interface DariNote {
   source: string;
 }
 
+/** A meaning from Vajehkadeh: a Dari definition, or an English gloss until one is written. */
+export interface Meaning {
+  fa?: string;
+  en?: string;
+}
+
+/** A proverb or idiom from Laal-Community/dataset-proverbs-idioms. */
+export interface Saying {
+  id: string;
+  text: string;
+  meaning: string;
+}
+
 export interface Level {
   id: number;
-  chapter: string;
-  /** The Dari word the level is built around; its letters make the wheel. */
-  golden: string;
+  /** A real village or city of the chapter's province (dataset-afghanistan-cities-villages). */
+  place: string;
   letters: string[];
   words: Placed[];
   /** Other real words the letters spell; each pays a coin. */
   bonus: string[];
+  /** The Dari word the wheel is made of, when the level is built on one. */
+  golden?: string;
   /** Dari words in this level and their Iranian equivalents. */
-  dari: Record<string, DariNote>;
+  dari?: Record<string, DariNote>;
   /** Iranian word -> the Dari word, for the "in Dari we say" note. */
-  iran: Record<string, string>;
+  iran?: Record<string, string>;
+  mean?: Record<string, Meaning>;
+  /** Zirak Khan shares this saying after the level. */
+  saying?: Saying;
 }
 
 export interface Chapter {
   id: string;
+  /** The province. */
   name: string;
-  levels: number;
+  capital: string;
+  region: string;
+  /** Id of the chapter's first level; its levels are first .. first + count - 1. */
+  first: number;
+  count: number;
+  saying: Saying;
 }
 
 export interface LevelProgress {
@@ -51,4 +74,9 @@ export interface SaveState {
   done: number[];
   /** Every answer the player found, in the order found. */
   words: string[];
+  /** The sayings Zirak Khan has shared, newest last. */
+  sayings: Saying[];
+  /** Chapters whose welcome the player has seen. */
+  welcomed: string[];
+  sound: boolean;
 }

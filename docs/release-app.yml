@@ -1,0 +1,62 @@
+# Copy to .github/workflows/release-app.yml to turn on (needs a token or user with the workflow permission).
+name: Android APK for releases
+
+# On every GitHub release (tag vX.Y.Z), build the Android app and attach zirak-khan-vX.Y.Z.apk.
+# With the release key in repository secrets (ZK_KEYSTORE_BASE64, ZK_KEYSTORE_PASSWORD, ZK_KEY_ALIAS,
+# ZK_KEY_PASSWORD) the APK is release-signed; without them a debug-signed APK is attached for testing.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach the APK to (e.g. v0.2.0)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:app
+      - name: Build the APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ZK_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ZK_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ZK_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ZK_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/zk.jks"
+            ./gradlew assembleRelease -PzkStoreFile="$RUNNER_TEMP/zk.jks" -PzkStorePassword="$STORE_PASSWORD" -PzkKeyAlias="$KEY_ALIAS" -PzkKeyPassword="$KEY_PASSWORD"
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/zirak-khan-$TAG.apk"
+          else
+            echo "::notice::No release key in secrets: attaching a debug-signed APK."
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/zirak-khan-$TAG.apk"
+          fi
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "$RUNNER_TEMP/zirak-khan-$TAG.apk" --clobber

@@ -74,6 +74,13 @@ export function Wheel({ letters, onWord, onTrace }: Props) {
       role="group"
       aria-label="حرف‌ها"
     >
+      <defs>
+        <radialGradient id="wood" cx="50%" cy="40%" r="65%">
+          <stop offset="0%" stopColor="#9a6338" />
+          <stop offset="70%" stopColor="#7a4a2a" />
+          <stop offset="100%" stopColor="#5a3219" />
+        </radialGradient>
+      </defs>
       <circle cx={SIZE / 2} cy={SIZE / 2} r={R + 44} className="wheel-bg" />
       {path.length > 0 && <polyline points={line} className="wheel-line" />}
       {letters.map((l, i) => (

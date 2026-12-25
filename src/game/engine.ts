@@ -79,7 +79,9 @@ export function shuffle<T>(xs: T[], rand = Math.random): T[] {
   return a;
 }
 
-export const vajehyab = (word: string) => `https://vajehyab.com/?q=${encodeURIComponent(word)}`;
+/** The word on Vajehkadeh, Laal's Dari dictionary. The game links nowhere else. */
+export const VAJEHKADEH = "https://laal-community.github.io/vajehkadeh/";
+export const vajehkadeh = (word: string) => `${VAJEHKADEH}?q=${encodeURIComponent(word)}`;
 
 const FA = "۰۱۲۳۴۵۶۷۸۹";
 export const fa = (n: number | string) => String(n).replace(/\d/g, (d) => FA[Number(d)]);

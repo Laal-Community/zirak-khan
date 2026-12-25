@@ -1,23 +1,30 @@
 {
   "name": "zirak-khan",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Zirak Khan: a Dari word game. Swipe letters, fill the crossword, meet Dari words.",
+  "description": "Zirak Khan: a Dari word game by Laal Community. Travel the 34 provinces of Afghanistan with Zirak Khan, Pari and Omid through thousands of crosswords.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "levels": "python3 scripts/build_levels.py"
+    "levels": "python3 scripts/build_levels.py",
+    "build:app": "BASE_PATH=./ vite build && cap sync",
+    "android": "npm run build:app && cap open android",
+    "ios": "npm run build:app && cap open ios"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
     "@fontsource-variable/vazirmatn": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

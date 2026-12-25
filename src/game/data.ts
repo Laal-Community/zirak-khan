@@ -1,20 +1,42 @@
-import raw from "../data/levels.json";
+import index from "../data/index.json";
 import type { Chapter, Level } from "./types";
 
-const data = raw as unknown as { chapters: Chapter[]; levels: Level[] };
+const data = index as unknown as { total: number; chapters: Chapter[] };
 
 export const CHAPTERS: Chapter[] = data.chapters;
-export const LEVELS: Level[] = data.levels;
-export const level = (id: number): Level | undefined => LEVELS.find((l) => l.id === id);
-export const chapterOf = (id: number): Chapter | undefined => {
-  const l = level(id);
-  return l && CHAPTERS.find((c) => c.id === l.chapter);
-};
+export const TOTAL = data.total;
+
+/** Each chapter's levels live in their own file and load only when needed (thousands of levels stay light). */
+const files = import.meta.glob<{ default: { id: string; levels: Level[] } }>("../data/chapters/*.json");
+const cache = new Map<string, Level[]>();
+
+export const chapterFor = (id: number): Chapter | undefined =>
+  CHAPTERS.find((c) => id >= c.first && id < c.first + c.count);
+
+export async function loadChapter(c: Chapter): Promise<Level[]> {
+  const hit = cache.get(c.id);
+  if (hit) return hit;
+  const load = files[`../data/chapters/${c.id}.json`];
+  if (!load) throw new Error(`no levels for ${c.id}`);
+  const levels = (await load()).default.levels;
+  cache.set(c.id, levels);
+  return levels;
+}
+
+export async function loadLevel(id: number): Promise<Level | undefined> {
+  const c = chapterFor(id);
+  if (!c) return undefined;
+  return (await loadChapter(c))[id - c.first];
+}
+
+/** The level if its chapter is already loaded, so screens can draw at once. */
+export function cachedLevel(id: number): Level | undefined {
+  const c = chapterFor(id);
+  return c ? cache.get(c.id)?.[id - c.first] : undefined;
+}
+
 /** 1-based position of a level inside its chapter. */
 export const indexInChapter = (id: number): number => {
-  const l = level(id);
-  if (!l) return 0;
-  return LEVELS.filter((x) => x.chapter === l.chapter && x.id <= id).length;
+  const c = chapterFor(id);
+  return c ? id - c.first + 1 : 0;
 };
-/** Every Dari word in the game with its Iranian equivalent. */
-export const DARI_NOTES = Object.assign({}, ...LEVELS.map((l) => l.dari)) as Level["dari"];
