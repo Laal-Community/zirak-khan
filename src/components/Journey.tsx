@@ -34,13 +34,14 @@ export function Journey({ save, open, onPlay, onBack }: { save: SaveState; open?
                 <div className="dots">
                   {Array.from({ length: c.count }, (_, k) => {
                     const id = c.first + k;
+                    const passed = done.has(id);
                     return (
                       <button
                         key={id}
-                        disabled={id > save.unlocked}
-                        className={done.has(id) ? "dot done" : id === save.unlocked ? "dot now" : "dot"}
+                        disabled={passed || id > save.unlocked}
+                        className={passed ? "dot done" : id === save.unlocked ? "dot now" : "dot"}
                         onClick={() => onPlay(id)}
-                        aria-label={`مرحلهٔ ${fa(k + 1)}`}
+                        aria-label={passed ? `مرحلهٔ ${fa(k + 1)}، رد شده` : `مرحلهٔ ${fa(k + 1)}`}
                       >
                         {fa(k + 1)}
                       </button>
