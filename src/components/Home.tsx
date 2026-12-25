@@ -1,24 +1,46 @@
+import { useState } from "react";
 import type { SaveState } from "../game/types";
 import type { View } from "../App";
 import { CHAPTERS, TOTAL, chapterFor, indexInChapter } from "../game/data";
-import { BACKDROP, CAST } from "../game/cast";
+import { CAST } from "../game/cast";
 import { fa } from "../game/engine";
 import { LAAL_LOGO, LAAL_URL } from "../game/laal";
+import { HOME_PLACE } from "../game/places";
+import { useInstall } from "../game/install";
 import { AccountChip, type Sync } from "./Account";
+import { Coins } from "./Coins";
+import { InstallCard } from "./InstallPrompt";
 
-export function Home({ save, go, onSettings, sync, onAccount }: { save: SaveState; go: (v: View) => void; onSettings: () => void; sync: Sync; onAccount: () => void }) {
+interface Props {
+  save: SaveState;
+  go: (v: View) => void;
+  onSettings: () => void;
+  onCoins: () => void;
+  sync: Sync;
+  onAccount: () => void;
+}
+
+/** The first screen: fits on one phone screen, over a famous place that changes each time the game opens. */
+export function Home({ save, go, onSettings, onCoins, sync, onAccount }: Props) {
   const next = Math.min(save.unlocked, TOTAL);
   const ch = chapterFor(next);
   const chapterNo = ch ? CHAPTERS.indexOf(ch) + 1 : 1;
+  const inst = useInstall();
+  const [howTo, setHowTo] = useState(false);
   return (
-    <div className="screen home" style={{ ["--backdrop" as string]: `url(${BACKDROP})` }}>
+    <div className="screen home" style={{ ["--backdrop" as string]: `url(${HOME_PLACE.img})` }}>
       <div className="home-top">
         <div className="row">
-          <div className="coins">{fa(save.coins)} <span className="coin" aria-label="سکه" /></div>
+          <Coins value={save.coins} onTap={onCoins} />
           <AccountChip sync={sync} onOpen={onAccount} />
         </div>
         <div className="row">
-          <button className="chip-btn" onClick={onSettings} aria-label="تنظیمات صدا و لرزش">⚙️ تنظیمات</button>
+          {inst.available && (
+            <button className="chip-btn install-chip" onClick={async () => { if (!(inst.canPrompt && (await inst.install()))) setHowTo(true); }}>
+              📲 نصب
+            </button>
+          )}
+          <button className="chip-btn" onClick={onSettings} aria-label="تنظیمات">⚙️</button>
           <button className="chip-btn" onClick={() => go({ name: "about" })}>دربارهٔ بازی</button>
         </div>
       </div>
@@ -27,6 +49,7 @@ export function Home({ save, go, onSettings, sync, onAccount }: { save: SaveStat
         <h1>زیرک‌خان</h1>
         <p>سفر واژه‌ها در ولایت‌های افغانستان</p>
       </div>
+      <div className="place-tag home-place">📍 {HOME_PLACE.name}</div>
 
       <div className="cast" aria-hidden="true">
         <img className="cast-side" src={CAST.pari.full} alt="" />
@@ -48,10 +71,11 @@ export function Home({ save, go, onSettings, sync, onAccount }: { save: SaveStat
           <button className="tile-btn" onClick={() => go({ name: "words" })}>📖<span>واژه‌های من</span></button>
           <button className="tile-btn" onClick={() => go({ name: "sayings" })}>📜<span>گفته‌های زیرک‌خان</span></button>
         </div>
+        <a className="laal-credit" href={LAAL_URL} target="_blank" rel="noopener noreferrer">
+          <img src={LAAL_LOGO} alt="" width={10} height={21} /> ساخت <strong>لعل کامیونیتی</strong>
+        </a>
       </div>
-      <a className="laal-credit" href={LAAL_URL} target="_blank" rel="noopener noreferrer">
-        <img src={LAAL_LOGO} alt="" width={12} height={25} /> ساخت <strong>لعل کامیونیتی</strong> · نسخهٔ {fa(__APP_VERSION__)}
-      </a>
+      {howTo && <InstallCard onClose={() => setHowTo(false)} />}
     </div>
   );
 }

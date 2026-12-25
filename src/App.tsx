@@ -14,6 +14,7 @@ import { Settings } from "./components/Settings";
 import { setAudioSettings, sfx, unlockAudio } from "./game/audio";
 import { InstallPrompt } from "./components/InstallPrompt";
 import { Splash } from "./components/Splash";
+import { Toast } from "./components/Toast";
 import { useCloud } from "./game/useCloud";
 import { AccountSheet } from "./components/Account";
 
@@ -68,6 +69,9 @@ export function App() {
     };
   }, []);
   const openSettings = () => setSettings(true);
+  const [note, setNote] = useState<string | null>(null);
+  const endNote = useCallback(() => setNote(null), []);
+  const onCoins = () => setNote("🛒 خرید سکه و جایزه‌های بیشتر به‌زودی!");
   const go = (v: View) => {
     setView(v);
     window.scrollTo(0, 0);
@@ -85,6 +89,7 @@ export function App() {
     <>
       <div key={screenKey} className={`page page-${view.name}`}>{el}</div>
       {overlay}
+      {note && <Toast text={note} onDone={endNote} />}
       <InstallPrompt />
     </>
   );
@@ -95,7 +100,7 @@ export function App() {
 
   if (view.name === "play" || view.name === "done") {
     const ch = chapterFor(view.id);
-    if (!ch) return wrap(<Home save={save} go={go} onSettings={openSettings} sync={sync} onAccount={() => setAccount(true)} />);
+    if (!ch) return wrap(<Home save={save} go={go} onSettings={openSettings} onCoins={onCoins} sync={sync} onAccount={() => setAccount(true)} />);
     if (view.name === "done")
       return wrap(
         <WithLevel id={view.id}>
@@ -112,7 +117,7 @@ export function App() {
       );
     return wrap(
       <WithLevel id={view.id}>
-        {(l) => <Play key={l.id} level={l} chapter={ch} save={save} update={update} onBack={() => go({ name: "journey", chapter: ch.id })} onDone={() => go({ name: "done", id: l.id })} onSettings={openSettings} />}
+        {(l) => <Play key={l.id} level={l} chapter={ch} save={save} update={update} onBack={() => go({ name: "journey", chapter: ch.id })} onDone={() => go({ name: "done", id: l.id })} onSettings={openSettings} onCoins={onCoins} />}
       </WithLevel>
     );
   }
@@ -120,5 +125,5 @@ export function App() {
   if (view.name === "words") return wrap(<Words save={save} onBack={home} />);
   if (view.name === "sayings") return wrap(<Sayings save={save} onBack={home} />);
   if (view.name === "about") return wrap(<About onBack={home} />);
-  return wrap(<Home save={save} go={go} onSettings={openSettings} sync={sync} onAccount={() => setAccount(true)} />);
+  return wrap(<Home save={save} go={go} onSettings={openSettings} onCoins={onCoins} sync={sync} onAccount={() => setAccount(true)} />);
 }

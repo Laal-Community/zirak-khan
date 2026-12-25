@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { buzz, sfx } from "../game/audio";
 
 const SIZE = 300;
@@ -16,6 +16,27 @@ export function Wheel({ letters, onWord, onTrace }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const [path, setPath] = useState<number[]>([]);
   const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
+
+  // Each tile keeps its identity, so when the letters are shuffled the tiles glide round the wheel to their
+  // new places (and the whole ring takes one turn) instead of the letters just changing in place.
+  const tiles = useRef<{ letters: string[]; slotOf: number[]; turns: number } | null>(null);
+  const layout = useMemo(() => {
+    const t = tiles.current;
+    const same = t && t.letters.length === letters.length && [...t.letters].sort().join() === [...letters].sort().join();
+    if (!same) {
+      tiles.current = { letters: [...letters], slotOf: letters.map((_, i) => i), turns: 0 };
+    } else if (t.slotOf.some((slot, tile) => letters[slot] !== t.letters[tile])) {
+      const used = new Set<number>();
+      const slotOf = t.letters.map(() => -1);
+      letters.forEach((l, slot) => {
+        const tile = t.letters.findIndex((x, k) => x === l && !used.has(k));
+        used.add(tile);
+        slotOf[tile] = slot;
+      });
+      tiles.current = { letters: t.letters, slotOf, turns: t.turns + 1 };
+    }
+    return tiles.current!;
+  }, [letters]);
 
   const pos = letters.map((_, i) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / letters.length;
@@ -86,14 +107,20 @@ export function Wheel({ letters, onWord, onTrace }: Props) {
       </defs>
       <circle cx={SIZE / 2} cy={SIZE / 2} r={R + 44} className="wheel-bg" />
       {path.length > 0 && <polyline points={line} className="wheel-line" />}
-      {letters.map((l, i) => (
-        <g key={i} className={path.includes(i) ? "wheel-letter on" : "wheel-letter"}>
-          <circle cx={pos[i].x} cy={pos[i].y} r={31} />
-          <text x={pos[i].x} y={pos[i].y} dominantBaseline="central" textAnchor="middle">
-            {l}
-          </text>
-        </g>
-      ))}
+      {layout.letters.map((l, tile) => {
+        const slot = layout.slotOf[tile];
+        const deg = (slot * 360) / letters.length + layout.turns * 360;
+        return (
+          <g key={tile} className="wheel-spin" style={{ transform: `rotate(${deg}deg)` }}>
+            <g className={path.includes(slot) ? "wheel-letter on" : "wheel-letter"} style={{ transform: `rotate(${-deg}deg)`, transformOrigin: `${SIZE / 2}px ${SIZE / 2 - R}px` }}>
+              <circle cx={SIZE / 2} cy={SIZE / 2 - R} r={31} />
+              <text x={SIZE / 2} y={SIZE / 2 - R} dominantBaseline="central" textAnchor="middle">
+                {l}
+              </text>
+            </g>
+          </g>
+        );
+      })}
     </svg>
   );
 }

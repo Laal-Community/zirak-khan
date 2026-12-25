@@ -4,7 +4,9 @@ import {
   BONUS_COINS, HINT_COST, LEVEL_COINS, cellsOf, completeByCells, fa, hintCell, isComplete, judge, shown, shuffle,
 } from "../game/engine";
 import { indexInChapter } from "../game/data";
-import { BACKDROP, type Who } from "../game/cast";
+import { type Who } from "../game/cast";
+import { placeOf } from "../game/places";
+import { Coins, flyCoin } from "./Coins";
 import { emptyProgress } from "../game/store";
 import { Board } from "./Board";
 import { Wheel } from "./Wheel";
@@ -20,11 +22,14 @@ interface Props {
   onBack: () => void;
   onDone: () => void;
   onSettings: () => void;
+  onCoins: () => void;
 }
 
 type Toast = { text: string; kind: "good" | "gold" | "info" | "bad"; who?: Who };
 
-export function Play({ level, chapter, save, update, onBack, onDone, onSettings }: Props) {
+export function Play({ level, chapter, save, update, onBack, onDone, onSettings, onCoins }: Props) {
+  const coinsRef = useRef<HTMLButtonElement>(null);
+  const [reveal, setReveal] = useState<string | null>(null);
   const prog: LevelProgress = save.progress[level.id] ?? emptyProgress();
   const [letters, setLetters] = useState(level.letters);
   const dari = level.dari ?? {};
@@ -109,6 +114,9 @@ export function Play({ level, chapter, save, update, onBack, onDone, onSettings 
     const k = hintCell(level, prog);
     if (!k) return;
     sfx("hint");
+    flyCoin(coinsRef.current, document.querySelector(`[data-cell="${k}"]`));
+    setReveal(k);
+    window.setTimeout(() => setReveal(null), 900);
     const p0 = { ...prog, revealed: [...prog.revealed, k] };
     const extra = completeByCells(level, p0);
     const p = { ...p0, found: [...p0.found, ...extra] };
@@ -117,7 +125,7 @@ export function Play({ level, chapter, save, update, onBack, onDone, onSettings 
   };
 
   return (
-    <div className="screen play" style={{ ["--backdrop" as string]: `url(${BACKDROP})` }}>
+    <div className="screen play" style={{ ["--backdrop" as string]: `url(${placeOf(chapter.id).img})` }}>
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label="برگشت">‹</button>
         <div className="title">
@@ -125,12 +133,12 @@ export function Play({ level, chapter, save, update, onBack, onDone, onSettings 
           <small>{chapter.name} · مرحلهٔ {fa(indexInChapter(level.id))}</small>
         </div>
         <div className="bar-end">
-          <div className="coins">{fa(save.coins)} <span className="coin" aria-label="سکه" /></div>
+          <Coins ref={coinsRef} value={save.coins} onTap={onCoins} />
           <button className="icon small" onClick={onSettings} aria-label="تنظیمات صدا و لرزش">⚙️</button>
         </div>
       </header>
 
-      <Board level={level} shown={shown(level, prog)} golden={golden} flash={flash} />
+      <Board level={level} shown={shown(level, prog)} golden={golden} flash={flash} reveal={reveal} />
 
       <div className={`trace ${trace ? "on" : ""} ${shake ? "shake" : ""}`}>{trace || (toast ? "" : "\u00a0")}</div>
       {toast?.who ? (

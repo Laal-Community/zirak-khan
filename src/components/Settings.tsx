@@ -78,6 +78,7 @@ export function Settings({ save, update, sync, onAccount, onClose }: Props) {
           <button className="ghost" onClick={() => set({ ...DEFAULT_AUDIO })}>پیش‌فرض</button>
           <button className="primary" onClick={onClose}>تمام</button>
         </div>
+        <p className="version">زیرک‌خان · نسخهٔ {fa(__APP_VERSION__)} · ساخت لعل کامیونیتی</p>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { BACKDROP, CAST } from "../game/cast";
+import { CAST } from "../game/cast";
+import { HOME_PLACE } from "../game/places";
 import { LAAL_URL, LAAL_LOGO } from "../game/laal";
 
 /** The opening screen: the three travellers rise over the valley, then the game opens. A tap skips it. */
@@ -9,7 +10,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
     return () => window.clearTimeout(t);
   }, [onDone]);
   return (
-    <div className="splash" style={{ ["--backdrop" as string]: `url(${BACKDROP})` }} onClick={onDone} role="button" aria-label="ورود به بازی">
+    <div className="splash" style={{ ["--backdrop" as string]: `url(${HOME_PLACE.img})` }} onClick={onDone} role="button" aria-label="ورود به بازی">
       <div className="splash-glow" aria-hidden="true" />
       <div className="splash-cast" aria-hidden="true">
         <img className="s-side s-left" src={CAST.omid.full} alt="" />

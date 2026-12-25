@@ -1,5 +1,6 @@
 import type { Chapter } from "../game/types";
-import { BACKDROP, CAST } from "../game/cast";
+import { CAST } from "../game/cast";
+import { placeOf } from "../game/places";
 import { CHAPTERS } from "../game/data";
 import { fa } from "../game/engine";
 import { Speech } from "./Speech";
@@ -9,7 +10,7 @@ export function Welcome({ chapter, onGo, onBack }: { chapter: Chapter; onGo: () 
   const n = CHAPTERS.indexOf(chapter) + 1;
   const guide = n % 2 ? "pari" : "omid";
   return (
-    <div className="screen welcome" style={{ ["--backdrop" as string]: `url(${BACKDROP})` }}>
+    <div className="screen welcome" style={{ ["--backdrop" as string]: `url(${placeOf(chapter.id).img})` }}>
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label="برگشت">‹</button>
         <div className="title">فصل {fa(n)}</div>
@@ -19,6 +20,7 @@ export function Welcome({ chapter, onGo, onBack }: { chapter: Chapter; onGo: () 
         <div className="ornament" aria-hidden="true">❖</div>
         <h1>{chapter.name}</h1>
         <p className="sub">منطقهٔ {chapter.region} · مرکز ولایت: {chapter.capital} · {fa(chapter.count)} مرحله</p>
+        <p className="place-tag">📍 {placeOf(chapter.id).name}</p>
       </div>
       <Speech who={guide}>
         به {chapter.name} خوش آمدی! {n === 1 ? "از همین‌جا سفر را شروع می‌کنیم." : "قریه‌ها و شهرهایش منتظر ما هستند."} هر مرحله نام یک قریه یا شهر همین ولایت را دارد.
