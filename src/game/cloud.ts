@@ -76,6 +76,12 @@ const union = <T,>(a: T[], b: T[]) => [...a, ...b.filter((x) => !a.includes(x))]
 const more = (a?: LevelProgress, b?: LevelProgress) =>
   !a ? b! : !b ? a : a.found.length + a.bonus.length >= b.found.length + b.bonus.length ? a : b;
 
+function mergeProgress<K extends string | number>(a: Record<K, LevelProgress>, b: Record<K, LevelProgress>): Record<K, LevelProgress> {
+  const out = {} as Record<K, LevelProgress>;
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)]) as Set<K>) out[k] = more(a[k], b[k]);
+  return out;
+}
+
 /** Put two saves together so nothing the player did on either device is lost. */
 export function merge(local: SaveState, remote: SaveState | null): SaveState {
   if (!remote) return local;
@@ -92,5 +98,17 @@ export function merge(local: SaveState, remote: SaveState | null): SaveState {
     sayings: [...local.sayings, ...(remote.sayings ?? []).filter((s) => !sayingIds.has(s.id))],
     welcomed: union(local.welcomed, remote.welcomed ?? []),
     progress,
+    daily: mergeProgress(local.daily ?? {}, remote.daily ?? {}),
+    dailyDone: union(local.dailyDone ?? [], remote.dailyDone ?? []).sort(),
+    golden: union(local.golden ?? [], remote.golden ?? []),
+    stamps: { ...(remote.stamps ?? {}), ...(local.stamps ?? {}) },
+    events: Object.fromEntries(
+      [...new Set([...Object.keys(local.events ?? {}), ...Object.keys(remote.events ?? {})])].map((k) => [
+        k,
+        mergeProgress(local.events?.[k] ?? {}, remote.events?.[k] ?? {}),
+      ]),
+    ),
+    eventDone: union(local.eventDone ?? [], remote.eventDone ?? []),
+    badgesSeen: union(local.badgesSeen ?? [], remote.badgesSeen ?? []),
   };
 }

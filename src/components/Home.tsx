@@ -10,6 +10,8 @@ import { useInstall } from "../game/install";
 import { AccountChip, type Sync } from "./Account";
 import { Coins } from "./Coins";
 import { InstallCard } from "./InstallPrompt";
+import type { ActiveEvent } from "../game/events";
+import { streak } from "../game/calendar";
 
 interface Props {
   save: SaveState;
@@ -18,10 +20,14 @@ interface Props {
   onCoins: () => void;
   sync: Sync;
   onAccount: () => void;
+  season: ActiveEvent | null;
+  today: string;
 }
 
 /** The first screen: fits on one phone screen, over a famous place that changes each time the game opens. */
-export function Home({ save, go, onSettings, onCoins, sync, onAccount }: Props) {
+export function Home({ save, go, onSettings, onCoins, sync, onAccount, season, today }: Props) {
+  const solvedToday = save.dailyDone.includes(today);
+  const days = streak(save.dailyDone, today);
   const next = Math.min(save.unlocked, TOTAL);
   const ch = chapterFor(next);
   const chapterNo = ch ? CHAPTERS.indexOf(ch) + 1 : 1;
@@ -66,10 +72,25 @@ export function Home({ save, go, onSettings, onCoins, sync, onAccount }: Props) 
           <span>فصل {fa(chapterNo)} از {fa(CHAPTERS.length)}</span>
           <span>{fa(save.done.length)} از {fa(TOTAL)} مرحله</span>
         </div>
+        <div className="home-extras">
+          <button className={solvedToday ? "daily-chip solved" : "daily-chip"} onClick={() => go({ name: "daily" })}>
+            <span aria-hidden="true">🧩</span>
+            <span className="daily-chip-text"><strong>معمای روزانه</strong><small>{solvedToday ? "امروز حل شد ✓" : "یک جدول برای همه"}</small></span>
+            <span className="daily-chip-streak" aria-label={`${fa(days)} روز پشت هم`}>🔥 {fa(days)}</span>
+          </button>
+          {season && (
+            <button className="event-chip" style={{ ["--event" as string]: season.event.color }} onClick={() => go({ name: "season" })}>
+              <span aria-hidden="true">{season.event.emoji}</span> {season.event.name}
+            </button>
+          )}
+        </div>
         <div className="home-grid">
           <button className="tile-btn" onClick={() => go({ name: "journey" })}>🗺️<span>نقشهٔ سفر</span></button>
+          <button className="tile-btn" onClick={() => go({ name: "passport" })}>🛂<span>پاسپورت</span></button>
+          <button className="tile-btn" onClick={() => go({ name: "badges" })}>🏅<span>نشان‌ها</span></button>
           <button className="tile-btn" onClick={() => go({ name: "words" })}>📖<span>واژه‌های من</span></button>
-          <button className="tile-btn" onClick={() => go({ name: "sayings" })}>📜<span>گفته‌های زیرک‌خان</span></button>
+          <button className="tile-btn" onClick={() => go({ name: "sayings" })}>📜<span>گفته‌ها</span></button>
+          <button className="tile-btn" onClick={() => go({ name: "daily" })}>📅<span>تقویم</span></button>
         </div>
         <a className="laal-credit" href={LAAL_URL} target="_blank" rel="noopener noreferrer">
           <img src={LAAL_LOGO} alt="" width={10} height={21} /> ساخت <strong>لعل کامیونیتی</strong>

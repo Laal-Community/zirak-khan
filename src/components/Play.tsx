@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Chapter, Level, LevelProgress, SaveState } from "../game/types";
 import {
-  BONUS_COINS, HINT_COST, LEVEL_COINS, cellsOf, completeByCells, fa, hintCell, isComplete, judge, shown, shuffle,
+  BONUS_COINS, HINT_COST, cellsOf, completeByCells, fa, hintCell, isComplete, judge, shown, shuffle,
 } from "../game/engine";
 import { indexInChapter } from "../game/data";
 import { type Who } from "../game/cast";
@@ -12,7 +12,7 @@ import { Board } from "./Board";
 import { Wheel } from "./Wheel";
 import { Speech } from "./Speech";
 import { buzz, sfx } from "../game/audio";
-import { giftFor } from "../game/cheers";
+import { mainTrack, type Track } from "../game/tracks";
 
 interface Props {
   level: Level;
@@ -23,14 +23,19 @@ interface Props {
   onDone: () => void;
   onSettings: () => void;
   onCoins: () => void;
+  /** Where progress is kept; the road by default. */
+  track?: Track;
+  /** The header's lines, when the level is played outside the road (daily puzzle, events). */
+  heading?: { title: string; sub: string };
 }
 
 type Toast = { text: string; kind: "good" | "gold" | "info" | "bad"; who?: Who };
 
-export function Play({ level, chapter, save, update, onBack, onDone, onSettings, onCoins }: Props) {
+export function Play({ level, chapter, save, update, onBack, onDone, onSettings, onCoins, track: given, heading }: Props) {
+  const track = useMemo(() => given ?? mainTrack(level), [given, level]);
   const coinsRef = useRef<HTMLButtonElement>(null);
   const [reveal, setReveal] = useState<string | null>(null);
-  const prog: LevelProgress = save.progress[level.id] ?? emptyProgress();
+  const prog: LevelProgress = track.get(save) ?? emptyProgress();
   const [letters, setLetters] = useState(level.letters);
   const dari = level.dari ?? {};
   const iran = level.iran ?? {};
@@ -56,16 +61,19 @@ export function Play({ level, chapter, save, update, onBack, onDone, onSettings,
 
   const setProg = (f: (p: LevelProgress) => LevelProgress, coins = 0, words: string[] = []) =>
     update((s) => {
-      const p = f(s.progress[level.id] ?? emptyProgress());
-      const done = isComplete(level, p) && !s.done.includes(level.id);
-      return {
-        ...s,
-        coins: s.coins + coins + (done ? LEVEL_COINS + giftFor(s.done.length + 1) : 0),
-        progress: { ...s.progress, [level.id]: p },
-        done: done ? [...s.done, level.id] : s.done,
-        unlocked: done ? Math.max(s.unlocked, level.id + 1) : s.unlocked,
-        words: [...s.words, ...words.filter((w) => !s.words.includes(w))],
-      };
+      const p = f(track.get(s) ?? emptyProgress());
+      const finished = isComplete(level, p) && !track.isDone(s);
+      const golden = words.filter((w) => dari[w] && !s.golden.includes(w));
+      return track.put(
+        {
+          ...s,
+          coins: s.coins + coins,
+          words: [...s.words, ...words.filter((w) => !s.words.includes(w))],
+          golden: golden.length ? [...s.golden, ...golden] : s.golden,
+        },
+        p,
+        finished,
+      );
     });
 
   const finishAfter = (p: LevelProgress) => {
@@ -129,8 +137,8 @@ export function Play({ level, chapter, save, update, onBack, onDone, onSettings,
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label="برگشت">‹</button>
         <div className="title">
-          <strong>{level.place}</strong>
-          <small>{chapter.name} · مرحلهٔ {fa(indexInChapter(level.id))}</small>
+          <strong>{heading?.title ?? level.place}</strong>
+          <small>{heading?.sub ?? `${chapter.name} · مرحلهٔ ${fa(indexInChapter(level.id))}`}</small>
         </div>
         <div className="bar-end">
           <Coins ref={coinsRef} value={save.coins} onTap={onCoins} />

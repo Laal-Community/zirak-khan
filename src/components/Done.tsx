@@ -7,6 +7,8 @@ import { cheer, giftFor } from "../game/cheers";
 import { Confetti } from "./Confetti";
 import { WordSheet } from "./WordSheet";
 import { Speech } from "./Speech";
+import { FACTS } from "../game/passport";
+import { placeOf } from "../game/places";
 
 interface Props {
   level: Level;
@@ -15,10 +17,12 @@ interface Props {
   onNext: () => void;
   onHome: () => void;
   onJourney: () => void;
+  onShare: () => void;
+  onPassport: () => void;
 }
 
 /** After a level: a cheer, Zirak Khan's saying when there is one, and every answer with what it means. */
-export function Done({ level, save, update, onNext, onHome, onJourney }: Props) {
+export function Done({ level, save, update, onNext, onHome, onJourney, onShare, onPassport }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const dari = level.dari ?? {};
   const iran = level.iran ?? {};
@@ -59,7 +63,16 @@ export function Done({ level, save, update, onNext, onHome, onJourney }: Props) 
           <div><strong>سورپرایز!</strong> {CAST[who].name} برایت {fa(gift)} سکهٔ هدیه آورد.</div>
         </div>
       )}
-      {endOfChapter && <Speech who="omid">ولایت {ch.name} تمام شد! فصل بعد منتظر ماست.</Speech>}
+      {endOfChapter && ch && (
+        <button className="stamp-won" onClick={onPassport}>
+          <span className="stamp on big" aria-hidden="true"><span className="stamp-ring"><span className="stamp-name">{ch.name}</span></span></span>
+          <span className="stamp-won-text">
+            <strong>مهر {ch.name} در پاسپورتت خورد!</strong>
+            <small>📍 {placeOf(ch.id).name}</small>
+            {FACTS[ch.id] && <small>💡 {FACTS[ch.id]}</small>}
+          </span>
+        </button>
+      )}
       {level.saying && (
         <Speech who="zirak" big>
           <p className="saying">«{level.saying.text}»</p>
@@ -79,6 +92,7 @@ export function Done({ level, save, update, onNext, onHome, onJourney }: Props) 
         {!last && <button className="primary big" onClick={onNext}>مرحلهٔ بعد</button>}
         {last && <p className="sub">همهٔ {fa(TOTAL)} مرحله را تمام کردی؛ زیرک‌خان به تو افتخار می‌کند!</p>}
         <div className="row">
+          <button className="ghost" onClick={onShare}>📤 اشتراک</button>
           <button className="ghost" onClick={onJourney}>نقشهٔ سفر</button>
           <button className="ghost" onClick={onHome}>خانه</button>
         </div>

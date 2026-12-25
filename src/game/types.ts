@@ -82,4 +82,20 @@ export interface SaveState {
   welcomed: string[];
   /** Sound effects, music and vibration. */
   audio: AudioSettings;
+  /** Daily puzzle progress, by Kabul day ("2026-12-25"). */
+  daily: Record<string, LevelProgress>;
+  /** Kabul days whose daily puzzle was solved. */
+  dailyDone: string[];
+  /** Golden Dari words the player has found. */
+  golden: string[];
+  /** Passport stamps: province id -> Kabul day it was finished. */
+  stamps: Record<string, string>;
+  /** Seasonal event progress: event key ("yalda-1405") -> level id -> progress. */
+  events: Record<string, Record<number, LevelProgress>>;
+  /** Finished seasonal levels as "eventKey:levelId". */
+  eventDone: string[];
+  /** A daily reminder on the phone, scheduled on the device. */
+  reminder: { on: boolean; hour: number };
+  /** Badges the player has already been told about. */
+  badgesSeen: string[];
 }

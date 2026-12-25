@@ -489,3 +489,93 @@ button.pressing:not(.coins):not(.primary) { transform: scale(0.92); filter: brig
 button.tap-bounce:not(.coins) { animation: tap-bounce 0.38s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes tap-bounce { 0% { transform: scale(0.92); } 55% { transform: scale(1.05); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { button.tap-bounce { animation: none; } }
+
+/* home: daily puzzle and seasonal event */
+.home-extras { width: 100%; display: flex; gap: 8px; }
+.daily-chip {
+  flex: 1; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 16px; font-size: 26px; text-align: right;
+  background: linear-gradient(180deg, #fff6dc, #fbe7b4); box-shadow: 0 3px 0 var(--paper2), inset 0 0 0 1px rgba(217, 162, 58, 0.6);
+}
+.daily-chip.solved { background: var(--tile); }
+.daily-chip-text { flex: 1; display: flex; flex-direction: column; line-height: 1.5; }
+.daily-chip-text strong { font-size: 14px; color: var(--wood2); }
+.daily-chip-text small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.daily-chip-streak { font-size: 15px; font-weight: 900; color: var(--red); }
+.event-chip {
+  display: flex; align-items: center; gap: 4px; padding: 8px 12px; border-radius: 16px; font-size: 13px; font-weight: 800;
+  color: #fff8ea; background: var(--event); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+.home-grid .tile-btn { padding: 8px 4px; font-size: 22px; }
+
+/* daily */
+.daily-card {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; border-radius: 24px;
+  background: linear-gradient(180deg, #fff8e8, var(--paper)); border: 2px solid var(--gold);
+}
+.daily-flame { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+.daily-flame span { font-size: 44px; }
+.daily-flame strong { font-size: 34px; color: var(--red); font-weight: 900; }
+.daily-flame small { color: var(--muted); font-weight: 700; }
+.daily-solved { margin: 0; font-weight: 800; color: var(--green); text-align: center; }
+.mini-cal { width: 100%; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-head { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); }
+.cal-day { position: relative;
+  aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; font-size: 13px; font-weight: 700;
+  background: var(--tile); box-shadow: inset 0 0 0 1px rgba(90, 50, 25, 0.14);
+}
+.cal-day.on { background: var(--green); color: #fff8ea; }
+.cal-day.on::after { content: "🔥"; font-size: 10px; position: absolute; top: -6px; left: -3px; }
+.cal-day.today { box-shadow: 0 0 0 3px var(--gold); }
+.cal-day.later { opacity: 0.35; }
+
+/* passport */
+.stamps { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stamp { aspect-ratio: 1; display: grid; place-items: center; }
+.stamp-ring {
+  width: 100%; height: 100%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 3px dashed rgba(90, 80, 70, 0.3); color: rgba(90, 80, 70, 0.45); font-weight: 800; line-height: 1.3; text-align: center; padding: 4px;
+}
+.stamp-name { font-size: 11px; }
+.stamp-no { font-size: 10px; opacity: 0.7; }
+.stamp.on .stamp-ring {
+  border: 3px double var(--red); color: var(--red); background: rgba(163, 50, 42, 0.06); transform: rotate(var(--tilt, -6deg));
+  box-shadow: inset 0 0 0 4px rgba(163, 50, 42, 0.12);
+}
+.stamp.on:not(.mini):not(.big) { animation: stamp-in 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes stamp-in { from { transform: scale(1.6); opacity: 0; } }
+.stamp.mini { width: 56px; }
+.stamp.big { width: 96px; flex: none; }
+.stamp.big .stamp-name { font-size: 14px; }
+.place-sheet .place-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; border: 2px solid var(--gold); }
+.stamp-won {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; text-align: right;
+  background: linear-gradient(180deg, #fffaf0, #f4e5c6); box-shadow: inset 0 0 0 2px rgba(163, 50, 42, 0.35);
+}
+.stamp-won .stamp.big .stamp-ring { animation: stamp-in 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) 0.4s both; }
+.stamp-won-text { display: flex; flex-direction: column; gap: 4px; line-height: 1.8; }
+.stamp-won-text strong { color: var(--red); }
+.stamp-won-text small { color: var(--muted); font-size: 12px; }
+
+/* badges */
+.badge-list { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.badge-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--tile);
+  box-shadow: inset 0 0 0 1px rgba(90, 50, 25, 0.14); filter: grayscale(0.85); opacity: 0.8;
+}
+.badge-row.on { filter: none; opacity: 1; background: linear-gradient(180deg, #fff6dc, #fbe7b4); box-shadow: inset 0 0 0 1px rgba(217, 162, 58, 0.6); }
+.badge-icon { font-size: 32px; }
+.badge-text { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.badge-text small { color: var(--muted); font-size: 12px; }
+.badge-count { font-weight: 900; color: var(--wood2); font-size: 13px; }
+
+/* seasonal event */
+.season-road { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 8px 0; }
+.season-step {
+  width: 54px; height: 54px; border-radius: 50%; font-size: 18px; font-weight: 900; color: #fff8ea;
+  background: var(--event); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25), inset 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+.season-step:disabled { opacity: 0.4; }
+.season-step.done, .season-step.done:disabled { opacity: 1; background: #d6cfc3; color: #8f857a; filter: grayscale(1); box-shadow: none; }
+.season-step.now { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25), 0 0 0 4px rgba(217, 162, 58, 0.55); }
+select { font: inherit; padding: 4px 8px; border-radius: 10px; border: 1px solid rgba(90, 50, 25, 0.25); background: var(--tile); color: var(--ink); }
