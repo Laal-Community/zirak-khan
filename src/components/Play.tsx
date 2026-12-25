@@ -10,6 +10,7 @@ import { Board } from "./Board";
 import { Wheel } from "./Wheel";
 import { Speech } from "./Speech";
 import { buzz, sfx } from "../game/audio";
+import { giftFor } from "../game/cheers";
 
 interface Props {
   level: Level;
@@ -54,7 +55,7 @@ export function Play({ level, chapter, save, update, onBack, onDone, onSettings 
       const done = isComplete(level, p) && !s.done.includes(level.id);
       return {
         ...s,
-        coins: s.coins + coins + (done ? LEVEL_COINS : 0),
+        coins: s.coins + coins + (done ? LEVEL_COINS + giftFor(s.done.length + 1) : 0),
         progress: { ...s.progress, [level.id]: p },
         done: done ? [...s.done, level.id] : s.done,
         unlocked: done ? Math.max(s.unlocked, level.id + 1) : s.unlocked,

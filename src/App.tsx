@@ -11,7 +11,8 @@ import { Sayings } from "./components/Sayings";
 import { About } from "./components/About";
 import { Welcome } from "./components/Welcome";
 import { Settings } from "./components/Settings";
-import { setAudioSettings, unlockAudio } from "./game/audio";
+import { setAudioSettings, sfx, unlockAudio } from "./game/audio";
+import { InstallPrompt } from "./components/InstallPrompt";
 
 export type View =
   | { name: "home" }
@@ -48,7 +49,16 @@ export function App() {
     // Browsers allow sound only after the first tap.
     const first = () => unlockAudio();
     window.addEventListener("pointerdown", first, { once: true });
-    return () => window.removeEventListener("pointerdown", first);
+    // Every button answers with a soft tap (the wheel and the level's own sounds play their own).
+    const tap = (e: PointerEvent) => {
+      const b = (e.target as Element | null)?.closest?.("button, a.link-btn, .chip");
+      if (b && !(b as HTMLButtonElement).disabled) sfx("tap");
+    };
+    window.addEventListener("pointerdown", tap);
+    return () => {
+      window.removeEventListener("pointerdown", first);
+      window.removeEventListener("pointerdown", tap);
+    };
   }, []);
   const openSettings = () => setSettings(true);
   const go = (v: View) => {
@@ -58,7 +68,15 @@ export function App() {
   const home = () => go({ name: "home" });
 
   const overlay = settings ? <Settings save={save} update={update} onClose={() => setSettings(false)} /> : null;
-  const wrap = (el: React.ReactNode) => <>{el}{overlay}</>;
+  // A new key per screen replays the entrance animation each time the player moves.
+  const screenKey = view.name + ("id" in view ? `-${view.id}` : "") + ("chapter" in view && view.chapter ? `-${view.chapter}` : "");
+  const wrap = (el: React.ReactNode) => (
+    <>
+      <div key={screenKey} className={`page page-${view.name}`}>{el}</div>
+      {overlay}
+      <InstallPrompt />
+    </>
+  );
 
   const play = (id: number) => go({ name: "play", id: Math.min(Math.max(1, id), TOTAL) });
 

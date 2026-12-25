@@ -2,7 +2,9 @@ import { useEffect } from "react";
 import type { Level, SaveState } from "../game/types";
 import { LEVEL_COINS, fa, vajehkadeh } from "../game/engine";
 import { TOTAL, chapterFor } from "../game/data";
-import { CAST, CHEERS, pick, type Who } from "../game/cast";
+import { CAST, pick, type Who } from "../game/cast";
+import { cheer, giftFor } from "../game/cheers";
+import { Confetti } from "./Confetti";
 import { Speech } from "./Speech";
 
 interface Props {
@@ -25,6 +27,10 @@ export function Done({ level, save, update, onNext, onHome, onJourney }: Props) 
   const ch = chapterFor(level.id);
   const endOfChapter = ch && level.id === ch.first + ch.count - 1;
   const who: Who = pick(["pari", "omid", "zirak"] as Who[], level.id);
+  // n-th finished level: its line is new every time, and every 5th and 10th level brings a gift.
+  const n = save.done.indexOf(level.id) + 1 || save.done.length;
+  const { title, line } = cheer(n);
+  const gift = giftFor(n);
 
   useEffect(() => {
     const s = level.saying;
@@ -33,9 +39,24 @@ export function Done({ level, save, update, onNext, onHome, onJourney }: Props) 
 
   return (
     <div className="screen done">
-      <img className="done-art" src={CAST[who].full} alt="" aria-hidden="true" />
-      <h1>{pick(CHEERS[who], level.id)}</h1>
-      <p className="sub">+{fa(LEVEL_COINS)} سکه · {fa(bonus.length)} واژهٔ اضافه · {level.place}</p>
+      <Confetti seed={level.id} />
+      <div className="celebrate">
+        <div className="rays" aria-hidden="true" />
+        <img className="done-art" src={CAST[who].full} alt="" aria-hidden="true" />
+      </div>
+      <h1 className="cheer-title">{title}</h1>
+      <p className="cheer-line">{line}</p>
+      <div className="rewards">
+        <span className="reward"><span className="coin" /> +{fa(LEVEL_COINS)}</span>
+        {bonus.length > 0 && <span className="reward">⭐ {fa(bonus.length)} واژهٔ اضافه</span>}
+        <span className="reward">📍 {level.place}</span>
+      </div>
+      {gift > 0 && (
+        <div className="gift">
+          <span className="gift-box" aria-hidden="true">🎁</span>
+          <div><strong>سورپرایز!</strong> {CAST[who].name} برایت {fa(gift)} سکهٔ هدیه آورد.</div>
+        </div>
+      )}
       {endOfChapter && <Speech who="omid">ولایت {ch.name} تمام شد! فصل بعد منتظر ماست.</Speech>}
       {level.saying && (
         <Speech who="zirak" big>
